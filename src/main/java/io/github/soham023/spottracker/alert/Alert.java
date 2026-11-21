@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -26,6 +27,7 @@ public class Alert {
     private String commodity;
 
     @Column(name = "alert_date", nullable = false)
+    
     private LocalDate alertDate;
 
     @Enumerated(EnumType.STRING)
@@ -49,6 +51,7 @@ public class Alert {
     private String message;
 
     @Column(name = "dedupe_key", nullable = false, length = 200, unique = true)
+    
     private String dedupeKey;
 
     @Column(name = "delivered_to", nullable = false, length = 200)
@@ -62,6 +65,7 @@ public class Alert {
     }
 
     public Alert(String commodity, LocalDate alertDate, AlertKind kind, String label, AlertFlag flag,
+                 
                  BigDecimal spreadPct, String message, Instant createdAt) {
         
         this.commodity = commodity;
@@ -74,6 +78,7 @@ public class Alert {
         
         this.message = message;
         this.createdAt = createdAt;
+        
         this.dedupeKey = dedupeKey(commodity, alertDate, kind, label, flag);
     }
 
@@ -92,10 +97,12 @@ public class Alert {
     public String getCommodity() { return commodity; }
     public LocalDate getAlertDate() { return alertDate; }
     
+    
     public AlertKind getKind() { return kind; }
     public String getLabel() { return label; }
     public AlertFlag getFlag() { return flag; }
     public BigDecimal getSpreadPct() { return spreadPct; }
+    
     public String getMessage() { return message; }
     public String getDedupeKey() { return dedupeKey; }
     public String getDeliveredTo() { return deliveredTo; }
