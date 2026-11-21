@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
+
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -53,6 +54,7 @@ public class Alert {
     @Column(name = "dedupe_key", nullable = false, length = 200, unique = true)
     
     private String dedupeKey;
+    
 
     @Column(name = "delivered_to", nullable = false, length = 200)
     private String deliveredTo = "";
@@ -78,6 +80,7 @@ public class Alert {
         
         this.message = message;
         this.createdAt = createdAt;
+        
         
         this.dedupeKey = dedupeKey(commodity, alertDate, kind, label, flag);
     }
