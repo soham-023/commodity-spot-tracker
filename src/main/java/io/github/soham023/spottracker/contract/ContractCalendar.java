@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.TreeMap;
+
 import java.util.function.Function;
 
 /**
@@ -21,6 +22,7 @@ public final class ContractCalendar {
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("yyyy-MM");
 
     private final TreeMap<String, LocalDate> byMonth = new TreeMap<>();
+    
     private final int rollDays;
 
     public ContractCalendar(Collection<LocalDate> expiries, int rollDays) {
@@ -32,6 +34,7 @@ public final class ContractCalendar {
     }
 
     public static ContractCalendar empty() {
+        
         return new ContractCalendar(List.of(), 0);
     }
 
@@ -49,6 +52,7 @@ public final class ContractCalendar {
 
     public Optional<LocalDate> expiryOf(String contractMonth) {
         return Optional.ofNullable(byMonth.get(contractMonth));
+        
     }
 
     /** False once a known contract is within the roll window (or expired); unknown contracts are tradable. */
@@ -58,6 +62,7 @@ public final class ContractCalendar {
 
     /** True when a known contract is inside its roll window but not yet expired. */
     public boolean inRollWindow(LocalDate expiry, LocalDate on) {
+        
         long days = ChronoUnit.DAYS.between(on, expiry);
         return days >= 0 && days <= rollDays;
     }
