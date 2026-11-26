@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+
 import java.util.Optional;
 
 public interface PriceSnapshotRepository extends JpaRepository<PriceSnapshot, Long>,
@@ -14,6 +15,7 @@ public interface PriceSnapshotRepository extends JpaRepository<PriceSnapshot, Lo
     
 
     Optional<PriceSnapshot> findBySourceAndMarketAndVarietyAndPriceTypeAndContractMonthAndPriceDate(
+        
             String source, String market, String variety, PriceType priceType, String contractMonth, LocalDate priceDate);
     
 
@@ -21,6 +23,7 @@ public interface PriceSnapshotRepository extends JpaRepository<PriceSnapshot, Lo
             String commodity, LocalDate from, LocalDate to);
 
     @Query("select max(p.priceDate) from PriceSnapshot p where p.commodity = :commodity")
+    
     Optional<LocalDate> findLatestDate(String commodity);
 
     @Query("select min(p.priceDate) from PriceSnapshot p where p.commodity = :commodity")
