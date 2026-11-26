@@ -26,6 +26,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+
 import java.util.List;
 
 /**
@@ -47,6 +48,7 @@ public class DemoDataLoader implements ApplicationRunner {
 
     private final SnapshotWriter writer;
     private final ContractDataWriter contracts;
+    
     private final AlertService alerts;
     
     private final Clock clock;
@@ -63,6 +65,7 @@ public class DemoDataLoader implements ApplicationRunner {
     public void run(ApplicationArguments args) throws IOException {
         Instant now = clock.instant();
         var product = new NcdexProductParser().parse(read("demo/ncdex-product-turmeric.html"), "TMCFGRNZM");
+        
         var p = contracts.upsert(product, LocalDate.now(clock), now);
         
 
@@ -72,6 +75,7 @@ public class DemoDataLoader implements ApplicationRunner {
         List<PriceSnapshot> recorded = new ArrayList<>();
         recorded.addAll(new NcdexSpotParser().parse(read("demo/ncdex-live-spot-turmeric.html"), now));
         recorded.addAll(new NcdexFuturesParser().parse(read("demo/ncdex-live-quotes.html"), "TMCFGRNZM",
+                                                       
                 "TURMERIC", "Nizamabad", now));
         var r = writer.upsert(recorded);
 
@@ -88,6 +92,7 @@ public class DemoDataLoader implements ApplicationRunner {
         try (var reader = new BufferedReader(new InputStreamReader(
                 new ClassPathResource(path).getInputStream(), StandardCharsets.UTF_8))) {
             String line = reader.readLine(); // header
+            
             while ((line = reader.readLine()) != null) {
                 if (line.isBlank()) {
                     continue;
@@ -95,6 +100,7 @@ public class DemoDataLoader implements ApplicationRunner {
                 String[] c = line.split(",", -1);
                 PriceType type = PriceType.valueOf(c[4]);
                 out.add(new PriceSnapshot("TURMERIC", c[1], c[2], c[3], type, c[5], Prices.parse(c[6]),
+                                          
                         LocalDate.parse(c[0]), fetchedAt).withRange(Prices.parse(c[7]), Prices.parse(c[8])));
             }
         }
