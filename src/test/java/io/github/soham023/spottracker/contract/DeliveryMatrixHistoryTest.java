@@ -12,6 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DeliveryMatrixHistoryTest {
 
     private static final LocalDate DEC = LocalDate.of(2026, 12, 18);
+    
     private static final LocalDate OCT_1 = LocalDate.of(2026, 10, 1);
     private static final LocalDate NOV_1 = LocalDate.of(2026, 11, 1);
 
@@ -22,6 +23,7 @@ class DeliveryMatrixHistoryTest {
     }
 
     private static int unpolished(DeliveryMatrix m) {
+        
         return m.forGrade(DEC, "Nizamabad", "Unpolished").orElseThrow().premiumPct().intValue();
     }
 
@@ -32,6 +34,7 @@ class DeliveryMatrixHistoryTest {
     @Test
     void eachDateUsesTheMatrixPublishedOnOrBeforeIt() {
         assertThat(unpolished(history.on(OCT_1))).isEqualTo(-3);
+        
         assertThat(unpolished(history.on(LocalDate.of(2026, 10, 31)))).isEqualTo(-3);
         assertThat(unpolished(history.on(NOV_1))).isEqualTo(-4);
         assertThat(unpolished(history.on(LocalDate.of(2026, 11, 20)))).isEqualTo(-4);
@@ -39,6 +42,7 @@ class DeliveryMatrixHistoryTest {
 
     @Test
     void datesBeforeTheFirstScrapeFallBackToTheEarliestMatrix() {
+        
         assertThat(unpolished(history.on(LocalDate.of(2024, 3, 1)))).isEqualTo(-3);
         assertThat(unpolished(history.on(null))).isEqualTo(-3);
     }
