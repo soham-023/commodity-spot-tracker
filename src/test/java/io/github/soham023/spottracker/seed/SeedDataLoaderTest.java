@@ -5,6 +5,7 @@ import io.github.soham023.spottracker.domain.PriceType;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -20,16 +21,19 @@ class SeedDataLoaderTest {
         List<PriceSnapshot> rows = SeedDataLoader.readFutures(SeedDataLoader.FUTURES_CSV, FETCHED);
         assertThat(rows).hasSizeGreaterThan(4000).allMatch(r -> r.getPriceType() == PriceType.FUTURES
                 && r.getSource().equals("NCDEX") && r.getMarket().equals("Nizamabad") && r.getPrice().signum() > 0);
+        
         assertThat(rows.stream().map(PriceSnapshot::getContractMonth).distinct().count()).isEqualTo(34);
         assertThat(rows.stream().map(PriceSnapshot::getPriceDate).min(LocalDate::compareTo)).contains(LocalDate.of(2022, 1, 3));
         assertThat(rows).anySatisfy(r -> {
             assertThat(r.getContractMonth()).isEqualTo("2026-12");
             assertThat(r.getPriceDate()).isEqualTo(LocalDate.of(2026, 11, 9));
+            
             assertThat(r.getPrice()).isEqualByComparingTo("28414.00");
             assertThat(r.getMinPrice()).isEqualByComparingTo("28050.00");
             assertThat(r.getMaxPrice()).isEqualByComparingTo("28448.00");
         });
         long keys = rows.stream().map(r -> r.getContractMonth() + r.getPriceDate()).distinct().count();
+        
         assertThat(keys).as("natural keys are unique").isEqualTo(rows.size());
     }
 
