@@ -63,7 +63,10 @@ public class AlertService {
      */
     public List<Alert> evaluate(String commodity) {
         LocalDate today = LocalDate.now(clock);
-        List<SpreadPoint> latest = SpreadCalculator.latest(spreads.spreads(commodity, today.minusDays(14), today));
+        // Anchor on the newest stored price, not the wall clock: the last data day can be weeks old (seed or demo
+        // data, a source outage) and must still be evaluated.
+        LocalDate end = spreads.latestPriceDate(commodity).filter(d -> d.isBefore(today)).orElse(today);
+        List<SpreadPoint> latest = SpreadCalculator.latest(spreads.spreads(commodity, end.minusDays(14), end));
         List<Alert> created = new ArrayList<>();
         for (SpreadPoint p : latest) {
             for (SpreadFlag flag : p.flags()) {

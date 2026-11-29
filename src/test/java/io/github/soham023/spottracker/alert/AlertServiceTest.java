@@ -81,6 +81,22 @@ class AlertServiceTest {
     }
 
     @Test
+    void evaluatesTheLatestDataDayEvenWhenItIsWeeksOld() {
+        Clock later = Clock.fixed(Instant.parse("2026-11-29T12:00:00Z"), ZoneId.of("Asia/Kolkata"));
+        SpreadService spreads = mock(SpreadService.class);
+        when(spreads.latestPriceDate("TURMERIC")).thenReturn(Optional.of(DAY));
+        when(spreads.spreads("TURMERIC", DAY.minusDays(14), DAY)).thenReturn(List.of(wideBasis));
+        AlertRepository repo = mock(AlertRepository.class);
+        when(repo.save(any(Alert.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        List<Alert> created = new AlertService(spreads, repo, List.of(new LogAlertChannel()), contracts, NCDEX, later)
+                .evaluate("TURMERIC");
+
+        assertThat(created).singleElement()
+                .satisfies(a -> assertThat(a.getDedupeKey()).isEqualTo("TURMERIC|2026-11-11|BASIS|2026-12|WIDE_SPREAD"));
+    }
+
+    @Test
     void failingChannelDoesNotBlockOthers() throws Exception {
         SpreadService spreads = mock(SpreadService.class);
         when(spreads.spreads(eq("TURMERIC"), any(), any())).thenReturn(List.of(wideBasis));

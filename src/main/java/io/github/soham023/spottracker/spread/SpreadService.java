@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class SpreadService {
@@ -36,6 +37,12 @@ public class SpreadService {
         return calculator.compute(commodity, snapshots, calendar(), contracts.deliveryMatrixHistory(futuresSymbol)).stream()
                 .filter(p -> !p.date().isBefore(from))
                 .toList();
+    }
+
+    /** Most recent price date stored for the commodity, if any. */
+    @Transactional(readOnly = true)
+    public Optional<LocalDate> latestPriceDate(String commodity) {
+        return repository.findLatestDate(commodity.toUpperCase());
     }
 
     /** Expiry calendar of the futures contract the basis is measured against. */
