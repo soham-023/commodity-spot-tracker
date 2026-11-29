@@ -83,7 +83,8 @@ public class DemoDataLoader implements ApplicationRunner {
         log.info("Demo data loaded: {} synthetic history rows ({} new), {} recorded NCDEX rows ({} new), "
                         + "{} product-page rows ({} new), {} alerts raised",
                 history.size(), h.inserted(), recorded.size(), r.inserted(),
-                product.expiries().size() + product.margins().size() + product.premiumDiscounts().size(), p.inserted(),
+                product.expiries().size() + product.margins().size() + product.premiumDiscounts().size()
+                        + (product.lastTradedPrice() != null ? 1 : 0), p.inserted(),
                 raised);
     }
 

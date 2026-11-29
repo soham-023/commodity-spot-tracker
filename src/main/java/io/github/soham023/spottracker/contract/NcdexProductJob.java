@@ -37,7 +37,8 @@ public class NcdexProductJob implements ReferenceDataJob {
     public SourceRunResult run() throws Exception {
         NcdexProductPage page = source.fetch();
         var counts = writer.upsert(page, LocalDate.now(clock), clock.instant());
-        int fetched = page.expiries().size() + page.margins().size() + page.premiumDiscounts().size();
+        int fetched = page.expiries().size() + page.margins().size() + page.premiumDiscounts().size()
+                + (page.lastTradedPrice() != null ? 1 : 0); // the LTP quote is written too
         return new SourceRunResult(id(), SourceRunResult.Status.OK, fetched, counts.inserted(), counts.updated(), null);
     }
 }
