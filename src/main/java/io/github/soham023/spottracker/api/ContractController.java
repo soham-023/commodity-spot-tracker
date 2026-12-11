@@ -2,6 +2,7 @@ package io.github.soham023.spottracker.api;
 
 import io.github.soham023.spottracker.api.dto.ContractsResponse;
 import io.github.soham023.spottracker.api.dto.PremiumDiscountResponse;
+
 import io.github.soham023.spottracker.contract.ContractCalendar;
 import io.github.soham023.spottracker.contract.ContractExpiry;
 import io.github.soham023.spottracker.contract.ContractService;
@@ -44,6 +45,7 @@ public class ContractController {
 
     private final ContractService contracts;
     private final NcdexProperties ncdex;
+    
     private final Clock clock;
 
     public ContractController(ContractService contracts, NcdexProperties ncdex, Clock clock) {
