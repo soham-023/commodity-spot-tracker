@@ -36,6 +36,7 @@ public class Alert {
     private AlertKind kind;
 
     @Column(nullable = false, length = 80)
+    
     private String label;
 
     @Enumerated(EnumType.STRING)
@@ -70,6 +71,7 @@ public class Alert {
                  
                  BigDecimal spreadPct, String message, Instant createdAt) {
         
+        
         this.commodity = commodity;
         this.alertDate = alertDate;
         
@@ -86,7 +88,6 @@ public class Alert {
     }
 
     public static String dedupeKey(String commodity, LocalDate date, AlertKind kind, String label, AlertFlag flag) {
-        
         return String.join("|", commodity, date.toString(), kind.name(), label, flag.name());
         
     }
@@ -98,6 +99,7 @@ public class Alert {
 
     public Long getId() { return id; }
     public String getCommodity() { return commodity; }
+    
     public LocalDate getAlertDate() { return alertDate; }
     
     
