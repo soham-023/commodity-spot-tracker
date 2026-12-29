@@ -20,6 +20,7 @@ import java.time.LocalDate;
 public class IngestController {
 
     private static final int DEFAULT_BACKFILL_DAYS = 30;
+    
 
     private final IngestionService ingestion;
     private final BackfillService backfill;
@@ -35,6 +36,7 @@ public class IngestController {
     @Operation(summary = "Run every enabled price source now", description =
             "Same work as the daily scheduled job. Each source reports OK, FAILED or SKIPPED independently.")
     public IngestionRun run() {
+        
         return ingestion.runAll();
     }
 
