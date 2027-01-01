@@ -101,11 +101,14 @@ public class PriceController {
         return v == null ? "" : v.toPlainString();
     }
 
-    private static String csvCell(String s) {
+    /** Quotes a CSV cell per RFC 4180 when it holds a comma, a quote or a line break. */
+    static String csvCell(String s) {
         if (s == null) {
             return "";
         }
-        return s.contains(",") || s.contains("\"") ? "\"" + s.replace("\"", "\"\"") + "\"" : s;
+        boolean needsQuotes = s.indexOf(',') >= 0 || s.indexOf('"') >= 0
+                || s.indexOf('\n') >= 0 || s.indexOf('\r') >= 0;
+        return needsQuotes ? "\"" + s.replace("\"", "\"\"") + "\"" : s;
     }
 
     @GetMapping("/spreads")
