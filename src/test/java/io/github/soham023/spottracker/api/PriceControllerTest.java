@@ -37,6 +37,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -163,5 +165,30 @@ class PriceControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sources[0].status").value("OK"))
                 .andExpect(jsonPath("$.sources[1].status").value("SKIPPED"));
+    }
+
+    @Test
+    void csvExportUsesTheDefaultWindowAndQuotesAwkwardCells() throws Exception {
+        Instant fetched = Instant.ofEpochSecond(1_762_866_000L);
+        PriceDto spot = new PriceDto(2L, "TURMERIC", "AGMARKNET", "Sangli, Maharashtra", "Rajapore", PriceType.SPOT,
+                null, new BigDecimal("28650.00"), new BigDecimal("27000.00"), null, TODAY, fetched);
+        when(query.export(eq("TURMERIC"), isNull(), isNull(), eq(TODAY.minusDays(90)), eq(TODAY)))
+                .thenReturn(List.of(spot));
+
+        mvc.perform(get("/api/v1/prices/export.csv"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition",
+                        "attachment; filename=\"turmeric-prices-2026-08-13-to-2026-11-11.csv\""))
+                .andExpect(content().string(
+                        "date,commodity,source,price_type,market,variety,contract_month,price,min_price,max_price,fetched_at\n"
+                                + "2026-11-11,TURMERIC,AGMARKNET,SPOT,\"Sangli, Maharashtra\",Rajapore,,28650.00,27000.00,,"
+                                + fetched + "\n"));
+    }
+
+    @Test
+    void csvExportRejectsAMalformedContractMonth() throws Exception {
+        mvc.perform(get("/api/v1/prices/export.csv").param("contract", "Dec-2026"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(query);
     }
 }
