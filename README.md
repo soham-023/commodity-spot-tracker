@@ -186,14 +186,14 @@ docker compose up --build
 | `GET` | `/api/v1/spreads` | `kind` (`BASIS`/`DELIVERY`/`MANDI`), `flaggedOnly`, `from`, `to`. Raw and delivery-adjusted values per point. |
 | `GET` | `/api/v1/contracts` | `symbol` (default `TMCFGRNZM`). Active expiries, days to expiry, near month, roll-window state, latest daily margins and the TM change vs the previous margin date. 404 before the first product-page scrape. |
 | `GET` | `/api/v1/premium-discount` | `symbol`, optional `expiry` (ISO date). Latest matrix with `premiumPct` and the basis-equivalent `divisor`. |
-| `GET` | `/api/v1/alerts` | `from`, `page`, `size` |
+| `GET` | `/api/v1/alerts` | `from` (default 90 days ago), `page`, `size` (max 200). Newest first. |
 | `GET` | `/api/v1/summary` | Latest spot, futures, mandis, spreads and alerts. Returns 404 if the commodity has no data. |
 | `GET` | `/api/v1/prices/status` | Row count, first/last price date, last update time and futures contract months |
-| `GET` | `/api/v1/prices/export.csv` | Every price in `from`..`to` (default 90 days) as CSV, oldest first; optional `type` and `contract` (`yyyy-MM`) |
+| `GET` | `/api/v1/prices/export.csv` | Every price in `from`..`to` (default 90 days) as CSV, oldest first; optional `type` and `contract` (`yyyy-MM`). Downloads as `<commodity>-prices-<from>-to-<to>.csv`; cells with commas, quotes or line breaks are quoted (RFC 4180). |
 | `POST` | `/api/v1/ingest/run` | Runs every enabled source now and reports OK, FAILED or SKIPPED for each |
 | `POST` | `/api/v1/ingest/backfill` | `from`, `to` (default last 30 days). NCDEX futures history for every expiry trading in the range, plus spot history (~30 days served). Upserts. |
 
-Errors are RFC 9457 problem details. Invalid parameters or a `from` after `to` return 400; unknown data returns 404.
+Errors are RFC 9457 problem details. Invalid parameters, a `from` after `to`, or a date range longer than 3,660 days (about 10 years) return 400; unknown data returns 404. `commodity` must be 2–40 letters or spaces.
 
 ```bash
 curl "http://localhost:8080/api/v1/spreads?kind=BASIS&flaggedOnly=true"
