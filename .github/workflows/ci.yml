@@ -9,10 +9,16 @@ on:
 permissions:
   contents: read
 
+# Cancel a superseded run when new commits land on the same branch or PR.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build & test (Java 21)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Check out repository
@@ -26,7 +32,7 @@ jobs:
           cache: maven
 
       - name: Build and run tests
-        run: mvn -B verify
+        run: mvn -B -ntp verify
 
       - name: Upload test reports
         if: failure()
@@ -38,6 +44,7 @@ jobs:
   docker:
     name: Docker image builds
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: build
     steps:
       - uses: actions/checkout@v4
